@@ -1,0 +1,19 @@
+name: Build KD Control Debian package
+on:
+  push:
+    branches: ['build/**']
+    paths: ['app.py','mcp_server.py','packaging/**','.github/workflows/build-deb.yml']
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Debian package
+        run: |
+          chmod +x packaging/build-deb.sh
+          packaging/build-deb.sh "$RUNNER_TEMP/output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kd-control-deb
+          path: ${{ runner.temp }}/output/kd-control_1.0.0_all.deb
