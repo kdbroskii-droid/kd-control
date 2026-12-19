@@ -5,7 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
 jobs:
-  syntax:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,6 +13,11 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check Python syntax
-        run: python -m py_compile app.py
+        run: python -m py_compile app.py mcp_server.py
+      - name: Run MCP safety tests
+        run: python -m unittest discover -s tests -v
       - name: Check shell syntax
-        run: bash -n run.sh
+        run: |
+          bash -n run.sh
+          bash -n install.sh
+          bash -n packaging/build-deb.sh
