@@ -31,7 +31,7 @@ def call(n,a):
  if n=='run_command':
   raw=a['command']; v=shlex.split(raw)
   if not v or v[0] not in ALLOW: raise ValueError('Executable is not allowlisted.')
-  if any(x in raw for x in [';','&&','||','|','`','
+  if any(x in raw for x in [';','&&','||','|','`','$','>','<']) or chr(10) in raw or chr(13) in raw: raise ValueError('Shell operators disabled.')
   cwd=safe(a.get('cwd','.'));
   if not cwd.is_dir(): raise ValueError('Working directory missing.')
   p=subprocess.run(v,cwd=cwd,capture_output=True,text=True,timeout=60); return res('Exit code: '+str(p.returncode)+'\n'+(p.stdout+p.stderr).strip())
