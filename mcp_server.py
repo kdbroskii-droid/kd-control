@@ -15,11 +15,11 @@ def safe(s):
  return p
 def res(s,err=False): return {'content':[{'type':'text','text':str(s)}],'isError':err}
 def call(n,a):
- if n=='system_info': return res('Home: '+str(HOME)+'\\n'+subprocess.run(['uname','-a'],capture_output=True,text=True).stdout)
+ if n=='system_info': return res('Home: '+str(HOME)+'\n'+subprocess.run(['uname','-a'],capture_output=True,text=True).stdout)
  if n=='list_files':
   p=safe(a.get('path','.'));
   if not p.is_dir(): raise ValueError('Not a directory.')
-  return res('\\n'.join(('[DIR] ' if x.is_dir() else '[FILE] ')+x.name for x in sorted(p.iterdir())[:300]))
+  return res('\n'.join(('[DIR] ' if x.is_dir() else '[FILE] ')+x.name for x in sorted(p.iterdir())[:300]))
  if n=='read_file':
   p=safe(a['path'])
   if not p.is_file() or p.stat().st_size>500000: raise ValueError('Missing file or over 500 KB.')
@@ -31,12 +31,12 @@ def call(n,a):
  if n=='run_command':
   raw=a['command']; v=shlex.split(raw)
   if not v or v[0] not in ALLOW: raise ValueError('Executable is not allowlisted.')
-  if any(x in raw for x in [';','&&','||','|','`','$','\\n','\\r','>','<']): raise ValueError('Shell operators disabled.')
+  if any(x in raw for x in [';','&&','||','|','`','$','\n','\r','>','<']): raise ValueError('Shell operators disabled.')
   cwd=safe(a.get('cwd','.'));
   if not cwd.is_dir(): raise ValueError('Working directory missing.')
-  p=subprocess.run(v,cwd=cwd,capture_output=True,text=True,timeout=60); return res('Exit code: '+str(p.returncode)+'\\n'+(p.stdout+p.stderr).strip())
+  p=subprocess.run(v,cwd=cwd,capture_output=True,text=True,timeout=60); return res('Exit code: '+str(p.returncode)+'\n'+(p.stdout+p.stderr).strip())
  raise ValueError('Unknown tool.')
-def send(x): sys.stdout.write(json.dumps(x,separators=(',',':'))+'\\n'); sys.stdout.flush()
+def send(x): sys.stdout.write(json.dumps(x,separators=(',',':'))+'\n'); sys.stdout.flush()
 for line in sys.stdin:
  try:
   q=json.loads(line); m=q.get('method'); i=q.get('id')
