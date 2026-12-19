@@ -32,6 +32,10 @@ def call(n,a):
   raw=a['command']; v=shlex.split(raw)
   if not v or v[0] not in ALLOW: raise ValueError('Executable is not allowlisted.')
   if any(x in raw for x in [';','&&','||','|','`','$','>','<']) or chr(10) in raw or chr(13) in raw: raise ValueError('Shell operators disabled.')
+  if v[0]=='python3' and len(v)>1 and v[1] not in ['--version','-V']:
+   script=safe(v[1])
+   if not script.is_file(): raise ValueError('Python scripts must be existing files under Linux home.')
+   v[1]=str(script)
   cwd=safe(a.get('cwd','.'));
   if not cwd.is_dir(): raise ValueError('Working directory missing.')
   p=subprocess.run(v,cwd=cwd,capture_output=True,text=True,timeout=60); return res('Exit code: '+str(p.returncode)+'\n'+(p.stdout+p.stderr).strip())
